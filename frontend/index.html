@@ -31,7 +31,7 @@
     <p class="fine">These two summers are the comparison. The map moves to Vantage, the campus whose gap over the fields grew after it opened. Microsoft’s parcel was already hot in 2008.</p>
     <p class="fine">2008–2011 are Landsat 5 (120 m thermal pixels). 2012 is Landsat 7, which leaves some gaps. From 2013 on the scenes are Landsat 8/9.</p>
 
-    <h2>Temperature classes</h2>
+    <h2 data-info="The map shows land surface temperature relative to irrigated cropland in the same summer. It measures the ground, not air temperature. A hotter pixel alone does not prove that a data center caused the heat.">Temperature classes</h2>
     <p class="fine">Each color is how much hotter the ground is than irrigated cropland that same summer. Blue is cooler than those fields. Red is much hotter. The bare hills north of 47.26°N are left off the map.</p>
     <ul class="class-key">
       <li><i style="background:#2166AC"></i>Cooler than the fields</li>
@@ -41,18 +41,18 @@
       <li><i style="background:#A50026"></i>More than 12°C hotter</li>
     </ul>
 
-    <h2>Spatial autocorrelation</h2>
+    <h2 data-info="Moran’s I measures how similar neighboring temperatures are. Values near zero suggest little spatial pattern; positive values indicate clusters of similar temperatures. The p-value compares the observed pattern with shuffled values.">Spatial autocorrelation</h2>
     <p class="fine">Moran’s I asks whether neighboring ground has similar temperatures. Near 0 would be a random mix. A high value means heat and cool fields form patches.</p>
     <label class="switch-row">Show hot and cool clusters
       <span class="switch-wrap"><input id="show-cluster" type="checkbox"><span class="switch"></span></span>
     </label>
     <p id="spatial-readout" class="fine"></p>
 
-    <h2 id="rise-title">Rise since 2008–10</h2>
+    <h2 id="rise-title" data-info="This compares the campus-minus-cropland temperature gap averaged over 2008–2010 with the gap averaged over 2024–2026. It is a change in the relative gap, not a measurement of warming caused by the campus.">Rise since 2008–10</h2>
     <div class="rise-row rise-head"><span></span><span>2024–26</span><span>rise</span></div>
     <div id="rise-list"></div>
 
-    <h2>Zone boundaries</h2>
+    <h2 data-info="Zone A includes the campus and a 250 m buffer. Zone B spans 250–1,000 m from the campus outline. The control ring spans 3–5 km and is clipped to the valley floor. Low NDVI (<0.30) and high NDVI (≥0.50) pixels provide separate dry-land and vegetated comparison groups.">Zone boundaries</h2>
     <p class="fine">Each switch draws that ring on the classified map.</p>
     <label class="switch-row">250 m around the buildings
       <span class="switch-wrap"><input id="show-a" type="checkbox"><span class="switch"></span></span>
@@ -64,7 +64,7 @@
       <span class="switch-wrap"><input id="show-c" type="checkbox"><span class="switch"></span></span>
     </label>
 
-    <h2>Placeholder forecast*</h2>
+    <h2 data-info="These sliders demonstrate an illustrative exponential distance-decay formula. No regression model has been trained or validated. The curve and dashed outline are interface demonstrations, not measured predictions of future warming.">Placeholder forecast*</h2>
     <div class="sim-row">
       <span>Acreage Expansion <strong id="acre-label">75 acres</strong></span>
       <button id="forecast-acres" type="button">Forecast</button>
@@ -92,7 +92,7 @@
       </div>
       <button id="close-charts" type="button">Close</button>
     </div>
-    <p class="chart-title">Summer ground temperature (°C), named places</p>
+    <p class="chart-title" data-info="Bars show precomputed summer mean land surface temperatures. The vertical axis begins at 28°C. Cropland and rangeland bars average the four campuses’ control-ring means.">Summer ground temperature (°C), named places</p>
     <div class="chart-box bars"><canvas id="bars"></canvas></div>
     <ul class="bar-key">
       <li><i class="swatch" style="background:#4C78A8"></i>Microsoft Columbia — core within 250 m of the buildings</li>
@@ -133,9 +133,9 @@
       <div><strong id="late-gap">—</strong><span>above fields, 2024–26</span></div>
       <div class="up"><strong id="change-gap">—</strong><span>that gap grew by</span></div>
     </div>
-    <p class="chart-title">This campus core versus its own far-field baselines, °C</p>
+    <p class="chart-title" data-info="Compare the campus core with dry and vegetated pixels in its own 3–5 km control ring. These are summer surface temperatures, not air temperatures. The vertical axis begins at 28°C.">This campus core versus its own far-field baselines, °C</p>
     <div class="chart-box bars"><canvas id="campus-bars"></canvas></div>
-    <p class="chart-title">Each summer, core minus irrigated cropland</p>
+    <p class="chart-title" data-info="The orange line is the campus-core temperature minus its irrigated-cropland baseline that summer. The blue baseline is zero; the gray line shows dry rangeland relative to the same cropland. Positive values mean hotter than irrigated cropland.">Each summer, core minus irrigated cropland</p>
     <div class="chart-box"><canvas id="history"></canvas></div>
 
     <div class="stat-grid">
@@ -155,7 +155,7 @@
         <p id="stat-range"></p>
       </div>
       <div class="stat">
-        <h3>Grant County PUD</h3>
+        <h3 data-info="These utility figures are static project context. They are not calculated from satellite pixels, and the dashboard does not query a live utility API.">Grant County PUD</h3>
         <p>37% utility load share*</p>
         <p>~85% hydro from Wanapum and Priest Rapids*</p>
         <p class="fine">* Not measured from the Landsat zones.</p>
@@ -165,6 +165,7 @@
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="app.js?v=vercel"></script>
+  <script src="info-bubbles.js"></script>
+  <script src="app.js?v=readability"></script>
 </body>
 </html>

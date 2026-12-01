@@ -1,3 +1,6 @@
+Chart.defaults.color = "#fff";
+Chart.defaults.font.size = 12 + 4 / 3; // 1 pt equals 4/3 CSS px.
+
 const SHORT_NAME = {
   "msft-columbia": "Microsoft Columbia Center",
   "vantage-quincy": "Vantage Quincy",
@@ -144,18 +147,18 @@ function yearValue(facilityId, key, year) {
 
 function barOptions(showLegend = true) {
   return {
-    color: "#cbd5e1",
+    color: "#fff",
     responsive: true,
     maintainAspectRatio: false,
-    plugins: { legend: { display: showLegend, position: "bottom", labels: { boxWidth: 10, color: "#cbd5e1", font: { size: 10 } } } },
+    plugins: { legend: { display: showLegend, position: "bottom", labels: { boxWidth: 10, color: "#fff", font: { size: 10 + 4 / 3 } } } },
     scales: {
-      x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
+      x: { ticks: { color: "#fff" }, grid: { display: false } },
       y: {
         min: 28,
         max: 54,
-        ticks: { color: "#94a3b8" },
+        ticks: { color: "#fff" },
         grid: { color: "rgba(255,255,255,0.06)" },
-        title: { display: true, text: "Mean ground temperature (°C)", color: "#94a3b8" },
+        title: { display: true, text: "Mean ground temperature (°C)", color: "#fff" },
       },
     },
   };
@@ -163,13 +166,13 @@ function barOptions(showLegend = true) {
 
 function chartTheme() {
   return {
-    color: "#cbd5e1",
+    color: "#fff",
     responsive: true,
     maintainAspectRatio: false,
-    plugins: { legend: { position: "bottom", labels: { boxWidth: 12, color: "#cbd5e1" } } },
+    plugins: { legend: { position: "bottom", labels: { boxWidth: 12, color: "#fff" } } },
     scales: {
-      x: { ticks: { color: "#94a3b8", maxTicksLimit: 6 }, grid: { color: "rgba(255,255,255,0.06)" } },
-      y: { min: -2, max: 16, ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.06)" }, title: { display: true, text: "°C above crops", color: "#94a3b8" } },
+      x: { ticks: { color: "#fff", maxTicksLimit: 6 }, grid: { color: "rgba(255,255,255,0.06)" } },
+      y: { min: -2, max: 16, ticks: { color: "#fff" }, grid: { color: "rgba(255,255,255,0.06)" }, title: { display: true, text: "°C above crops", color: "#fff" } },
     },
   };
 }

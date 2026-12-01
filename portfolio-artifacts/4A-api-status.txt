@@ -1,0 +1,6 @@
+Artifact 4A is unavailable in this checkout.
+backend/main.py is empty (0 bytes).
+No FastAPI routes, endpoint tests, Swagger response, SQLite database,
+model training script, or saved joblib model are present.
+pipeline/test_stac.py is a catalog query utility, not an API test suite.
+No endpoint test run or timing benchmark is claimed.
