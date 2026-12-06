@@ -541,7 +541,7 @@ document.getElementById("show-c").addEventListener("change", (event) => {
 });
 document.getElementById("show-cluster").addEventListener("change", applyHeat);
 document.getElementById("jump-2008").addEventListener("click", () => jumpTo(2008));
-document.getElementById("jump-2024").addEventListener("click", () => jumpTo(2024));
+document.getElementById("jump-2026").addEventListener("click", () => jumpTo(2026));
 
 acresInput.addEventListener("input", showForecast);
 mwInput.addEventListener("input", showForecast);
