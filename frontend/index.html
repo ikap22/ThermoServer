@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ThermoServer</title>
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
   <link href="style.css" rel="stylesheet">
@@ -12,14 +13,18 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a5 5 0 0 1 5 5v6.1a5 5 0 1 1-10 0V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v6.1a3 3 0 1 0 6 0V7a3 3 0 0 0-3-3z"/></svg>
       ThermoServer
     </div>
+    <button id="controls-toggle" type="button" aria-controls="controls" aria-expanded="false">Controls</button>
   </header>
 
   <div id="map"></div>
   <button id="charts-toggle" type="button">Charts</button>
 
   <aside id="controls" class="card">
+    <div class="mobile-panel-heading"><strong>Map controls</strong><button id="close-controls" type="button">Close</button></div>
     <h1>ThermoServer</h1>
     <p class="subtitle">Data Center Thermal &amp; Land-Cover Observatory</p>
+    <label for="campus-select" class="campus-select-label">Choose a campus</label>
+    <select id="campus-select"><option value="">Select a campus…</option></select>
 
     <h2>Year Selection <output id="year-label">2024</output></h2>
     <input id="year" type="range" min="2008" max="2026" value="2024" step="1">

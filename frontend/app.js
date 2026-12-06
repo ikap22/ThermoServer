@@ -18,6 +18,10 @@ function asset(path) {
 const yearInput = document.getElementById("year");
 const yearLabel = document.getElementById("year-label");
 const drawer = document.getElementById("drawer");
+const controls = document.getElementById("controls");
+const controlsToggle = document.getElementById("controls-toggle");
+const campusSelect = document.getElementById("campus-select");
+const mobileLayout = window.matchMedia("(max-width: 900px)");
 const acresInput = document.getElementById("acres");
 const mwInput = document.getElementById("mw");
 const forecastPanel = document.getElementById("forecast-panel");
@@ -201,6 +205,8 @@ function showForecast() {
 function openCampus(feature) {
   const props = feature.properties;
   selectedId = props.id;
+  campusSelect.value = props.id;
+  controls.classList.remove("open");
   const record = metrics.facilities[props.id];
   const aboveCrop = gapSeries(props.id);
   const rangeAbove = subtract(record.series.C1_rangeland, record.series.C2_cropland);
@@ -239,7 +245,9 @@ function openCampus(feature) {
   campusBarChart.update();
 
   drawer.classList.add("open");
+  drawer.scrollTop = 0;
   document.getElementById("pud").classList.remove("open");
+  syncPanelAccess();
   document.getElementById("charts-toggle").hidden = true;
   historyChart.resize();
   campusBarChart.resize();
@@ -252,9 +260,11 @@ function closeDrawer() {
   if (selectedId && markers[selectedId]) markers[selectedId].classList.remove("selected");
   if (selectedId) map.setFeatureState({ source: "campuses", id: selectedId }, { selected: false });
   selectedId = null;
+  campusSelect.value = "";
   if (map.getSource("plume")) {
     map.getSource("plume").setData({ type: "FeatureCollection", features: [] });
   }
+  syncPanelAccess();
 }
 
 function makeCharts() {
@@ -343,6 +353,17 @@ map.on("load", async () => {
   metrics = metricData;
   spatial = hotspotData;
   campusesCache = facilityData;
+  if (mobileLayout.matches) {
+    const bounds = new maplibregl.LngLatBounds();
+    facilityData.features.forEach((feature) => bounds.extend(centroid(feature)));
+    map.fitBounds(bounds, { padding: { top: 70, bottom: 70, left: 80, right: 80 }, maxZoom: 13, duration: 0 });
+  }
+  facilityData.features.forEach((feature) => {
+    const option = document.createElement("option");
+    option.value = feature.properties.id;
+    option.textContent = feature.properties.name;
+    campusSelect.append(option);
+  });
   drawSpark(meanDivergence());
   fillRise();
   makeCharts();
@@ -551,11 +572,47 @@ document.getElementById("close").addEventListener("click", closeDrawer);
 
 function setCharts(open) {
   document.getElementById("pud").classList.toggle("open", open);
-  document.getElementById("charts-toggle").hidden = open;
   if (open) {
-    drawer.classList.remove("open");
+    closeDrawer();
+    controls.classList.remove("open");
     if (groupedChart) groupedChart.resize();
   }
+  document.getElementById("charts-toggle").hidden = open;
+  syncPanelAccess();
 }
 document.getElementById("charts-toggle").addEventListener("click", () => setCharts(true));
 document.getElementById("close-charts").addEventListener("click", () => setCharts(false));
+
+function syncPanelAccess() {
+  controls.inert = mobileLayout.matches && !controls.classList.contains("open");
+  drawer.inert = !drawer.classList.contains("open");
+  document.getElementById("pud").inert = !document.getElementById("pud").classList.contains("open");
+  controlsToggle.setAttribute("aria-expanded", String(controls.classList.contains("open")));
+}
+
+function setControls(open) {
+  if (open) {
+    closeDrawer();
+    setCharts(false);
+  }
+  controls.classList.toggle("open", open);
+  syncPanelAccess();
+}
+
+controlsToggle.addEventListener("click", () => setControls(!controls.classList.contains("open")));
+document.getElementById("close-controls").addEventListener("click", () => {
+  setControls(false);
+  controlsToggle.focus();
+});
+campusSelect.addEventListener("change", () => {
+  const feature = campusesCache?.features.find((item) => item.properties.id === campusSelect.value);
+  if (feature) {
+    openCampus(feature);
+    if (mobileLayout.matches) document.getElementById("close").focus({ preventScroll: true });
+  }
+});
+mobileLayout.addEventListener("change", () => {
+  syncPanelAccess();
+  map.resize();
+});
+syncPanelAccess();
