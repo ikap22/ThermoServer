@@ -5,6 +5,6 @@ cd "$(dirname "$0")/.."
 rm -rf site
 mkdir -p site/data/overlays
 cp -R frontend/. site/
-cp -R data/geojson site/data/geojson
+cp -R frontend/geojson site/data/geojson
 cp -R data/overlays/clipped site/data/overlays/clipped
 echo "Prepared site/ for Vercel"

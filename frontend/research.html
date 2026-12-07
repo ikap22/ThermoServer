@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Campus research · ThermoServer</title></head>
+<body><p>Research is now attached to each campus on the map. <a id="continue" href="index.html?campus=msft-columbia&amp;panel=research">Open campus research</a>.</p>
+<script>
+const params=new URLSearchParams(location.search);
+if(!['msft-columbia','vantage-quincy','sabey-sdc','h5-quincy'].includes(params.get('campus')))params.set('campus','msft-columbia');
+params.set('panel','research');
+const target=`index.html?${params}`;document.getElementById('continue').href=target;location.replace(target);
+</script></body></html>

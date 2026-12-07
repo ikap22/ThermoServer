@@ -1,0 +1,80 @@
+{
+  "facility_id": "msft-columbia",
+  "year": 2026,
+  "units": "°C",
+  "source": "data/thermal_metrics.db:decay_samples",
+  "samples": [
+    {
+      "distance_meters": 125,
+      "mean_surface_temp_c": 45.986629486083984,
+      "baseline_temp_c": 33.452720642089844,
+      "delta_vs_c2_cropland_c": 12.53390884399414,
+      "pixel_count": 1151,
+      "inner_radius_m": 0,
+      "outer_radius_m": 250
+    },
+    {
+      "distance_meters": 375,
+      "mean_surface_temp_c": 45.737525939941406,
+      "baseline_temp_c": 33.452720642089844,
+      "delta_vs_c2_cropland_c": 12.284805297851562,
+      "pixel_count": 1257,
+      "inner_radius_m": 250,
+      "outer_radius_m": 500
+    },
+    {
+      "distance_meters": 625,
+      "mean_surface_temp_c": 44.86460876464844,
+      "baseline_temp_c": 33.452720642089844,
+      "delta_vs_c2_cropland_c": 11.411888122558594,
+      "pixel_count": 1703,
+      "inner_radius_m": 500,
+      "outer_radius_m": 750
+    },
+    {
+      "distance_meters": 875,
+      "mean_surface_temp_c": 43.11198425292969,
+      "baseline_temp_c": 33.452720642089844,
+      "delta_vs_c2_cropland_c": 9.659263610839844,
+      "pixel_count": 2136,
+      "inner_radius_m": 750,
+      "outer_radius_m": 1000
+    },
+    {
+      "distance_meters": 1125,
+      "mean_surface_temp_c": 41.633567810058594,
+      "baseline_temp_c": 33.452720642089844,
+      "delta_vs_c2_cropland_c": 8.18084716796875,
+      "pixel_count": 2568,
+      "inner_radius_m": 1000,
+      "outer_radius_m": 1250
+    },
+    {
+      "distance_meters": 1375,
+      "mean_surface_temp_c": 40.9901123046875,
+      "baseline_temp_c": 33.452720642089844,
+      "delta_vs_c2_cropland_c": 7.537391662597656,
+      "pixel_count": 2998,
+      "inner_radius_m": 1250,
+      "outer_radius_m": 1500
+    },
+    {
+      "distance_meters": 1625,
+      "mean_surface_temp_c": 40.25358581542969,
+      "baseline_temp_c": 33.452720642089844,
+      "delta_vs_c2_cropland_c": 6.800865173339844,
+      "pixel_count": 3444,
+      "inner_radius_m": 1500,
+      "outer_radius_m": 1750
+    },
+    {
+      "distance_meters": 1875,
+      "mean_surface_temp_c": 38.70505142211914,
+      "baseline_temp_c": 33.452720642089844,
+      "delta_vs_c2_cropland_c": 5.252330780029297,
+      "pixel_count": 3878,
+      "inner_radius_m": 1750,
+      "outer_radius_m": 2000
+    }
+  ]
+}

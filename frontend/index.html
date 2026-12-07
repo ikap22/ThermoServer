@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ThermoServer</title>
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
-  <link href="style.css" rel="stylesheet">
+  <link href="style.css?v=selection-ready-1" rel="stylesheet">
 </head>
 <body>
   <header class="topbar">
@@ -23,69 +23,59 @@
     <div class="mobile-panel-heading"><strong>Map controls</strong><button id="close-controls" type="button">Close</button></div>
     <h1>ThermoServer</h1>
     <p class="subtitle">Data Center Thermal &amp; Land-Cover Observatory</p>
+    <p id="api-status" class="fine" role="status">Connecting to measurements…</p>
     <label for="campus-select" class="campus-select-label">Choose a campus</label>
-    <select id="campus-select"><option value="">Select a campus…</option></select>
+    <select id="campus-select" disabled aria-busy="true"><option value="">Loading campuses…</option></select>
+    <p class="campus-outline-key"><span aria-hidden="true" class="outline-chip"></span>Cyan: mapped campuses · yellow: selected campus</p>
 
     <h2>Year Selection <output id="year-label">2024</output></h2>
-    <input id="year" type="range" min="2008" max="2026" value="2024" step="1">
-    <div class="ticks"><span>2008</span><span>2011</span><span>2015</span><span>2020</span><span>2026</span></div>
+    <input id="year" aria-label="Summer year" type="range" min="2008" max="2026" value="2024" step="1">
+    <div class="ticks"><span>2008</span><span>2015</span><span>2020</span><span>2026</span></div>
     <div class="jump-row">
       <button id="jump-2008" type="button">View 2008</button>
       <button id="jump-2026" type="button">View 2026</button>
     </div>
     <p class="fine">Compare the earliest and latest summers, 2008 and 2026, at Vantage Quincy. Use the year slider to explore the years in between.</p>
-    <p class="fine">2008–2011 are Landsat 5 (120 m thermal pixels). 2012 is Landsat 7, which leaves some gaps. From 2013 on the scenes are Landsat 8/9.</p>
+    <p class="fine">The public timeline covers 19 summers, 2008–2026. 2008–2011 use Landsat 5 (coarser thermal resolution); 2012 uses Landsat 7 with scan-line gaps; 2013 onward uses Landsat 8/9. Early maps measure the land within today’s campus boundaries, including before construction.</p>
+    <p id="scene-readout" class="fine"></p>
+    <p class="fine">Satellite basemap imagery is contemporary; the year slider changes the Landsat temperature overlay.</p>
 
-    <h2 data-info="The map shows land surface temperature relative to irrigated cropland in the same summer. It measures the ground, not air temperature. A hotter pixel alone does not prove that a data center caused the heat.">Temperature classes</h2>
-    <p class="fine">Each color is how much hotter the ground is than irrigated cropland that same summer. Blue is cooler than those fields. Red is much hotter. The bare hills north of 47.26°N are left off the map.</p>
+    <h2 data-info="The map shows land surface temperature relative to high-NDVI reference in the same summer. It measures the ground, not air temperature. A hotter pixel alone does not prove that a data center caused the heat.">Temperature classes</h2>
+    <p class="fine">Colors show temperature differences from the mean of the four campus C2 reference means that summer. Blue is below the reference. Red is much hotter. The bare hills north of 47.26°N are left off the map.</p>
     <ul class="class-key">
-      <li><i style="background:#2166AC"></i>Cooler than the fields</li>
-      <li><i style="background:#92C5DE"></i>Within 4°C of the fields</li>
-      <li><i style="background:#FEE08B"></i>4–8°C warmer</li>
-      <li><i style="background:#F46D43"></i>8–12°C hotter</li>
+      <li><i style="background:#2166AC"></i>Cooler than the high-NDVI comparison pixels</li>
+      <li><i style="background:#92C5DE"></i>0 to <4°C above C2</li>
+      <li><i style="background:#FEE08B"></i>4 to <8°C above C2</li>
+      <li><i style="background:#F46D43"></i>8 to <12°C above C2</li>
       <li><i style="background:#A50026"></i>More than 12°C hotter</li>
     </ul>
 
-    <h2 data-info="Moran’s I measures how similar neighboring temperatures are. Values near zero suggest little spatial pattern; positive values indicate clusters of similar temperatures. The p-value compares the observed pattern with shuffled values.">Spatial autocorrelation</h2>
-    <p class="fine">Moran’s I asks whether neighboring ground has similar temperatures. Near 0 would be a random mix. A high value means heat and cool fields form patches.</p>
-    <label class="switch-row">Show hot and cool clusters
+    <details class="spatial-details"><summary>Spatial diagnostics · optional</summary>
+    <h2 data-info="Moran’s I measures how similar neighboring temperatures are. Values near zero suggest little spatial pattern; positive values indicate clusters of similar temperatures. The p-value compares the observed pattern with shuffled values.">Measured spatial pattern</h2>
+    <p class="fine">Moran’s I asks whether neighboring ground has similar temperatures. Near 0 would be a random mix. A high value means heat and cool high-NDVI comparison pixels form patches.</p>
+    <label class="switch-row">Show hot and cool temperature patches
       <span class="switch-wrap"><input id="show-cluster" type="checkbox"><span class="switch"></span></span>
     </label>
     <p id="spatial-readout" class="fine"></p>
 
-    <h2 id="rise-title" data-info="This compares the campus-minus-cropland temperature gap averaged over 2008–2010 with the gap averaged over 2024–2026. It is a change in the relative gap, not a measurement of warming caused by the campus.">Rise since 2008–10</h2>
-    <div class="rise-row rise-head"><span></span><span>2024–26</span><span>rise</span></div>
+    </details>
+
+    <h2 id="rise-title" data-info="This compares the campus-minus-high-NDVI reference temperature gap averaged over 2008–2010 with the gap averaged over 2024–2026. It is a change in the relative gap, not a measurement of warming caused by the campus.">Change since 2008–10</h2>
+    <div class="rise-row rise-head"><span></span><span>2024–26</span><span>change</span></div>
     <div id="rise-list"></div>
 
-    <h2 data-info="Zone A includes the campus and a 250 m buffer. Zone B spans 250–1,000 m from the campus outline. The control ring spans 3–5 km and is clipped to the valley floor. Low NDVI (<0.30) and high NDVI (≥0.50) pixels provide separate dry-land and vegetated comparison groups.">Zone boundaries</h2>
+    <h2 data-info="Zone A includes the campus and a 250 m buffer. Zone B spans 250–1,000 m from the campus outline. The control ring spans 3–5 km and is clipped to the valley floor. C1 and C2 are low/high-NDVI pixel groups. Their actual thresholds are shown in the campus drawer. These are vegetation proxies, not independently verified land-use classes.">Zone boundaries</h2>
     <p class="fine">Each switch draws that ring on the classified map.</p>
-    <label class="switch-row">250 m around the buildings
+    <label class="switch-row">250 m from the mapped campus boundary
       <span class="switch-wrap"><input id="show-a" type="checkbox"><span class="switch"></span></span>
     </label>
     <label class="switch-row">1 km neighborhood
       <span class="switch-wrap"><input id="show-b" type="checkbox"><span class="switch"></span></span>
     </label>
-    <label class="switch-row">Fields used as the baseline, 3–5 km
+    <label class="switch-row">High-NDVI comparison pixels used as the baseline, 3–5 km
       <span class="switch-wrap"><input id="show-c" type="checkbox"><span class="switch"></span></span>
     </label>
 
-    <h2 data-info="These sliders demonstrate an illustrative exponential distance-decay formula. No regression model has been trained or validated. The curve and dashed outline are interface demonstrations, not measured predictions of future warming.">Placeholder forecast*</h2>
-    <div class="sim-row">
-      <span>Acreage Expansion <strong id="acre-label">75 acres</strong></span>
-      <button id="forecast-acres" type="button">Forecast</button>
-    </div>
-    <input id="acres" type="range" min="10" max="200" value="75" step="5">
-    <div class="sim-row">
-      <span>Projected Power <strong id="mw-label">120 MW</strong></span>
-      <button id="forecast-mw" type="button">Forecast</button>
-    </div>
-    <input id="mw" type="range" min="10" max="300" value="120" step="10">
-
-    <div id="forecast-panel">
-      <p id="forecast-summary"></p>
-      <div class="chart-box short"><canvas id="decay"></canvas></div>
-      <p class="fine">* Placeholder distance decay. The regression model is not trained yet, so acreage and power do not change the map.</p>
-    </div>
     <p class="fine sources">Landsat Collection 2 Level-2 surface temperature, Microsoft Planetary Computer, summers 2008–2026. Footprints from OpenStreetMap. Distances measured in UTM zone 11N. These are ground temperatures, not air temperature and not a measure of server power.</p>
   </aside>
 
@@ -97,30 +87,25 @@
       </div>
       <button id="close-charts" type="button">Close</button>
     </div>
-    <p class="chart-title" data-info="Bars show precomputed summer mean land surface temperatures. The vertical axis begins at 28°C. Cropland and rangeland bars average the four campuses’ control-ring means.">Summer ground temperature (°C), named places</p>
+    <p class="chart-title" data-info="Bars show precomputed summer mean land surface temperatures. The vertical axis begins at 0°C. High- and low-NDVI references bars average the four campuses’ control-ring means.">Summer ground temperature (°C), named places</p>
     <div class="chart-box bars"><canvas id="bars"></canvas></div>
     <ul class="bar-key">
-      <li><i class="swatch" style="background:#4C78A8"></i>Microsoft Columbia — core within 250 m of the buildings</li>
+      <li><i class="swatch" style="background:#4C78A8"></i>Microsoft Columbia — core within 250 m of the mapped campus boundary</li>
       <li><i class="swatch" style="background:#F58518"></i>Vantage Quincy — core within 250 m</li>
       <li><i class="swatch" style="background:#E45756"></i>Sabey SDC — core within 250 m</li>
       <li><i class="swatch" style="background:#54A24B"></i>H5 Data Centers — core within 250 m</li>
-      <li><i class="swatch" style="background:#1B9E77"></i>Irrigated cropland — watered fields 3–5 km away</li>
-      <li><i class="swatch" style="background:#8C6D46"></i>Dry rangeland — low-greenness ground in that same far ring</li>
+      <li><i class="swatch" style="background:#1B9E77"></i>High-NDVI reference — NDVI ≥0.50, 3–5 km away</li>
+      <li><i class="swatch" style="background:#8C6D46"></i>Low-NDVI reference — low-greenness ground in that same far ring</li>
     </ul>
-    <p class="fine">Each bar is that summer’s mean surface temperature. The axis starts at 28°C so the gap between roofs and watered fields is readable. Cropland and rangeland are the average of the four campuses’ far rings.</p>
+    <p class="fine">Each bar is that summer’s mean surface temperature. The axis starts at 0°C and shows measured temperatures. High- and low-NDVI references are the average of the four campuses’ far rings.</p>
     <div class="pud-body">
       <div>
-        <div class="fine">Mean °C above irrigated cropland</div>
+        <div class="fine">Mean °C above high-NDVI reference</div>
         <svg id="spark" viewBox="0 0 220 64"></svg>
         <div id="spark-caption" class="fine"></div>
         <div class="ticks"><span>2008</span><span>2016</span><span>2026</span></div>
       </div>
-      <div class="pud-stat">
-        <div class="fine">Grant County PUD</div>
-        <div>37% of county load*</div>
-        <div>~85% hydro*</div>
-        <div class="fine">* Not from the Landsat zones.</div>
-      </div>
+
     </div>
   </aside>
 
@@ -133,44 +118,49 @@
     </header>
     <h2 id="campus-name">Campus</h2>
     <p id="campus-meta" class="fine"></p>
-    <div class="compare" id="compare">
-      <div><strong id="early-gap">—</strong><span id="early-label">above fields, 2008–10</span></div>
-      <div><strong id="late-gap">—</strong><span>above fields, 2024–26</span></div>
-      <div class="up"><strong id="change-gap">—</strong><span>that gap grew by</span></div>
+    <div class="campus-tabs" role="tablist" aria-label="Campus details">
+      <button id="measurements-tab" type="button" role="tab" aria-selected="true" aria-controls="campus-measurements">Measurements</button>
+      <button id="research-tab" type="button" role="tab" aria-selected="false" aria-controls="campus-research" tabindex="-1">Research</button>
     </div>
-    <p class="chart-title" data-info="Compare the campus core with dry and vegetated pixels in its own 3–5 km control ring. These are summer surface temperatures, not air temperatures. The vertical axis begins at 28°C.">This campus core versus its own far-field baselines, °C</p>
+    <section id="campus-measurements" role="tabpanel" aria-labelledby="measurements-tab">
+    <div class="compare" id="compare">
+      <div><strong id="early-gap">—</strong><span id="early-label">above high-NDVI comparison pixels, 2008–10</span></div>
+      <div><strong id="late-gap">—</strong><span>above high-NDVI comparison pixels, 2024–26</span></div>
+      <div class="up"><strong id="change-gap">—</strong><span>change in gap</span></div>
+    </div>
+    <p class="chart-title" data-info="Compare the campus core with low- and high-NDVI pixels in its own 3–5 km control ring. These are summer surface temperatures, not air temperatures. The vertical axis begins at 0°C.">This campus core versus its own far-field baselines, °C</p>
     <div class="chart-box bars"><canvas id="campus-bars"></canvas></div>
-    <p class="chart-title" data-info="The orange line is the campus-core temperature minus its irrigated-cropland baseline that summer. The blue baseline is zero; the gray line shows dry rangeland relative to the same cropland. Positive values mean hotter than irrigated cropland.">Each summer, core minus irrigated cropland</p>
-    <div class="chart-box"><canvas id="history"></canvas></div>
+    <p class="chart-title" data-info="Lines show the measured mean surface temperature for zones A, B, C1, and C2 each summer. Differences versus high-NDVI reference are listed below in °C and °F.">Summer zone temperatures, 2008–2026 (°C)</p>
+    <div class="chart-box"><canvas id="history" role="img" aria-label="Measured yearly temperatures for zones A, B, C1, and C2"></canvas></div>
+
+    <p class="chart-title" data-info="Each point is an actual mean of valid Landsat temperature pixels in a 250 m distance ring. No model is used. The first ring includes the mapped campus. The blue line is the same year's high-NDVI reference mean.">Measured temperatures in 250 m rings</p>
+    <p id="distance-status" class="fine" role="status"></p>
+    <div class="chart-box"><canvas id="distance" role="img" aria-label="Actual measured temperatures in 250 meter distance rings"></canvas></div>
 
     <div class="stat-grid">
       <div class="stat">
-        <h3>Acreage &amp; Zones</h3>
-        <p>Total acreage: <strong id="stat-acres"></strong></p>
+        <h3>Mapped geometry &amp; measurements</h3>
+        <p>OSM polygon area: <strong id="stat-area"></strong></p>
+        <p class="fine">Calculated from the mapped footprint in UTM 11N; not a supplied campus acreage figure.</p>
+        <p id="stat-ndvi"></p>
         <p id="stat-zone"></p>
-      </div>
-      <div class="stat">
-        <h3>Utility &amp; Power</h3>
-        <p>Estimated power: <strong id="stat-mw"></strong>*</p>
-        <p>37% of county load* · ~85% hydro*</p>
       </div>
       <div class="stat">
         <h3>Historical divergence</h3>
         <p id="stat-crop"></p>
         <p id="stat-range"></p>
       </div>
-      <div class="stat">
-        <h3 data-info="These utility figures are static project context. They are not calculated from satellite pixels, and the dashboard does not query a live utility API.">Grant County PUD</h3>
-        <p>37% utility load share*</p>
-        <p>~85% hydro from Wanapum and Priest Rapids*</p>
-        <p class="fine">* Not measured from the Landsat zones.</p>
-      </div>
+
     </div>
+    </section>
+    <section id="campus-research" role="tabpanel" aria-labelledby="research-tab" hidden></section>
   </aside>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="info-bubbles.js"></script>
-  <script src="app.js?v=readability"></script>
+  <script src="info-bubbles.js?v=selection-ready-1"></script>
+  <script src="config.js?v=selection-ready-1"></script>
+  <script src="campus-research.js?v=no-next-section-1"></script>
+  <script src="app.js?v=selection-ready-1"></script>
 </body>
 </html>

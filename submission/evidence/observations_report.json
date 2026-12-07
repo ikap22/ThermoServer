@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-07T21:00:28.986Z",
+  "checks": [
+    "No prediction controls, power estimates, utility percentages, or supplied campus acreage in the dashboard",
+    "All four campuses: history, selected-year metrics, mapped area, and eight measured distance rings match the exported SQLite snapshot",
+    "No prediction requests; removed forecast endpoint returns 404",
+    "Public GeoJSON excludes unsupported acreage, power, and commissioning fields",
+    "Offline fallback uses identical measured statistics rather than older thresholds or simulated values",
+    "Phone campus drawer shows the measured distance chart"
+  ],
+  "pageErrors": []
+}

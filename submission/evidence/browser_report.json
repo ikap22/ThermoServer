@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-07T19:34:46.068Z",
+  "url": "http://127.0.0.1:8000/frontend/index.html",
+  "browser": "158.0.8127.108",
+  "pageErrors": [],
+  "failedRequests": [],
+  "checks": [
+    "Satellite basemap",
+    "19 summers of observed zone histories",
+    "Selected-year Celsius/Fahrenheit differences",
+    "Eight measured distance rings",
+    "No model or unsupported metadata in the UI",
+    "Three measured-data GET routes"
+  ],
+  "caveats": [
+    "Local Chrome only; no live deployment or Safari/Firefox verification.",
+    "Satellite composites use previously selected scenes; all-scene rerun remains outstanding."
+  ]
+}

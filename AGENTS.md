@@ -1,5 +1,77 @@
 # ThermoServer agent guide
 
+## Research section removal — latest user instruction, December 7, 2026
+
+Remove the “What’s next” section from the campus Research tab. Keep the findings,
+public records, evidence gaps and source notes. This overrides earlier instructions
+to display future work in the drawer.
+
+## Codebase cleanup — latest user instruction, December 7, 2026
+
+Remove unused code and retired artifacts rather than retaining local archives.
+The old model/forecast experiments, placeholder portfolio exports, standalone
+Research implementation, unused overlays, and model-only database columns and
+dependencies have been removed. This overrides the earlier archive requirement.
+Retain the active map/API, per-campus Research tabs, 2008–2026 measurements, raw
+rasters and provenance, reproducible pipeline, tests, current submission evidence,
+and deployment tools. Earlier schedule sections remain historical requirements;
+do not recreate removed deliverables without a new user instruction.
+
+## Campus research and highlights — latest user correction, December 7, 2026
+
+Research belongs in the selected campus drawer, with Measurements and Research
+tabs, not a separate navigation page. Keep campus/year-specific records, sources,
+limitations and future what-if work there. Legacy research URLs may redirect to
+the correct drawer. Keep all mapped campuses visibly outlined above heat layers
+with a clear selected-campus highlight; these are geometry cues, not new heat
+measurements. Preserve all source qualifications from the earlier research notes.
+
+## Research page — user instruction, December 7, 2026
+
+Keep the observed temperature explorer and source-linked Research page. The page
+may include verified agency records and explicitly attributed operator statements,
+separate from satellite findings. Preserve the 2008–2026 timeline. Keep the what-if
+simulator only in future work; do not restore prediction controls or treat operator
+capacity as actual consumption. Research sources are a dated, curated selection,
+not an exhaustive investigation or proof of causal heat/health impacts. Preserve
+source links, dates, evidence gaps, and the distinction between mapped area and
+operator-reported campus size. Brockovich's site is inspiration, not an affiliation
+or a source of verified local complaints. De-emphasize optional spatial diagnostics.
+
+## Timeline correction — user instruction, December 6, 2026
+
+The public dashboard and API must retain **2008–2026 (19 summers)**. This user
+correction overrides the 2015–2026 public timeline references in the original
+schedule below. Historical measurements use the current campus boundaries and
+include pre-construction land; label differences in satellite resolution and gaps.
+The user also instructed model training from 2008: use 2008–2023 for training,
+hold out 2024–2026 for evaluation, and refit the saved model on all 2008–2026 rows.
+Keep exactly four inputs and the 2009 NDVI feature. Document that early samples
+include pre-construction land within current boundaries and use current acreage
+metadata. Do not remove early map/history or training years.
+
+## Observed-data-only correction — latest user instruction, December 6, 2026
+
+The public app and API must show only actual raster-derived measurements and
+mapped geometry. Remove model explorers/forecasts, estimated power, unsourced
+utility percentages, supplied acreage and commissioning figures. Keep the
+2008–2026 timeline and satellite basemap. Replace prediction curves with measured
+250 m distance-ring means. Calculate mapped polygon area from UTM geometry and
+label it as mapped area. Use identical SQLite-derived statistics for API and
+static fallback. Label low/high NDVI as proxy groups, not verified land use.
+Historical model/forecast work remains archived in research/ and excluded from
+the public app and current hand-in. This overrides earlier simulator/model UI
+requirements below; do not restore them without a new user instruction.
+
+## Interface corrections — user instructions, December 6, 2026
+
+Restore the original satellite imagery basemap. Use one automatically updating
+acreage control; remove the display-only power slider and redundant Run forecast
+button. Power remains a campus metadata field and accepted API parameter, excluded
+from the four-feature model. Show real acreage sensitivity and a comparison with
+current campus acreage. Scale chart axes to reveal small Celsius differences;
+never multiply predictions or invent an effect for identical model outputs.
+
 Follow this schedule. Finish the current week's artifacts before starting the next week. Do not add an S3 bucket, a hosted database, a map token, or a fifth model feature.
 
 Week 3 is done: `pipeline/fetch_landsat.py` pulls a clear summer Landsat scene, converts it to °C, and wrote `data/overlays/quincy_2024_preview.png` (Landsat 9, 2024-07-11, 0% cloud; campuses 45–50 °C vs a 43.2 °C area mean). Campus outlines in `data/geojson/facilities_quincy.geojson` are still placeholder rectangles. Buffer rings, the database, the model, the API, and the site are not built. Those were listed under week 3 in the spec and move to the start of week 4.

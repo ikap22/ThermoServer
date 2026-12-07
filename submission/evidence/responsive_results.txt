@@ -1,0 +1,6 @@
+PASS 390 × 844: controls, info bubble, year, campus, charts, measured-data controls
+PASS 320 × 568: controls, info bubble, year, campus, charts, measured-data controls
+PASS 844 × 390: controls, info bubble, year, campus, charts, measured-data controls
+PASS 768 × 1024: controls, info bubble, year, campus, charts, measured-data controls
+PASS 1024 × 768: desktop controls and campus drawer
+PASS 1600 × 1100: desktop controls and campus drawer

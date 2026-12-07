@@ -1,0 +1,13 @@
+# Ready to import after reviewing the local app. This file does not deploy anything.
+services:
+  - type: web
+    name: thermoserver
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.0
+      - key: CORS_ORIGINS
+        sync: false

@@ -7,7 +7,8 @@ zone A (0-250 m), zone B (250-1000 m), and zone C (3000-5000 m), and
 clips zone C to the irrigated valley south of 47.26 N so the bare hills
 north of Quincy are not used as the control.
 
-Week 5 fills temperatures. This script does not read them into the database.
+Use --metrics for week 5 measurements from the saved rasters and geometries.
+Geometry generation remains the default; --metrics does not call Overpass.
 
 Writes:
   data/geojson/facilities_quincy.geojson   updated footprints
@@ -257,6 +258,17 @@ def plot_zones(facilities: gpd.GeoDataFrame, zones: gpd.GeoDataFrame) -> None:
 
 
 def main() -> None:
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--metrics', action='store_true', help='Build SQLite metrics from existing zones and rasters; no network')
+    args = parser.parse_args()
+    if args.metrics:
+        try:
+            from .build_metrics import main as build_metrics
+        except ImportError:
+            from build_metrics import main as build_metrics
+        build_metrics()
+        return
     facilities = load_footprints()
     FACILITIES_PATH.parent.mkdir(parents=True, exist_ok=True)
     if FACILITIES_PATH.exists():

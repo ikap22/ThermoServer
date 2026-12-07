@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Fetch summer Landsat medians over Quincy, WA.
 
-For each year, keeps the clearest June 15–August 31 scenes that fully cover
+For each public year, keeps all clear June 15–August 31 scenes that fully cover
 the analysis box, masks cloud and shadow, and writes the median surface
 temperature and NDVI. 2008–2011 use Landsat 5. 2012 is Landsat 7, because
-Landsat 5 had stopped. 2013–2026 use Landsat 8/9. `--year all` also builds
+Landsat 5 had stopped. 2013–2026 use Landsat 8/9. `--year all` covers 2008–2026 and builds
 the status-report contact sheet.
 
 Writes:
@@ -95,7 +95,7 @@ def find_scenes(catalog: pystac_client.Client, year: int) -> list[Item]:
     items = [item for item in search.items() if shape(item.geometry).contains(aoi)]
     items.sort(key=lambda item: (item.properties["eo:cloud_cover"], str(item.datetime)))
     if year >= 2013:
-        pool, limit = items, MAX_SCENES
+        pool, limit = items, len(items)
     else:
         landsat5 = [item for item in items if item.properties["platform"] == "landsat-5"]
         if landsat5:
@@ -268,6 +268,7 @@ def fetch_year(catalog: pystac_client.Client, year: int, force: bool) -> dict:
     scene_ids = [item.id for item in items]
     record = {
         "year": year,
+        "scene_selection": "all eligible scenes" if year >= 2013 else "clearest historical scenes",
         "scene_ids": scene_ids,
         "dates": [item.datetime.date().isoformat() for item in items],
         "cloud_cover": [item.properties["eo:cloud_cover"] for item in items],

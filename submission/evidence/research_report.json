@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-07T21:04:46.938Z",
+  "checks": [
+    "Delayed map bounds keep campus selection disabled until markers exist; selecting H5 then opens Measurements and Research without an error",
+    "Four full-opacity campus outlines and halos render above heat overlays; clicking the actual polygon selects and highlights it",
+    "Research appears inside the selected campus drawer and updates its local findings when the year changes",
+    "Changing campus replaces the research, links and evidence gaps with that campus’s records; the removed What’s next section is absent",
+    "Measurement/Research tabs support mouse and keyboard; measurement charts remain available",
+    "Phone drawer fits; old Research links redirect to the requested campus’s Research tab and year"
+  ],
+  "pageErrors": []
+}

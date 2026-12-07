@@ -1,0 +1,8 @@
+Local verification after codebase cleanup, December 7, 2026
+Command: venv/bin/python -m pytest tests -q -s
+Result: 33 passed, 35 dependency deprecation warnings in 1.98s
+Warm local measurement requests: max 2.39 ms (not a deployed benchmark)
+
+Database and map rebuild verification:
+Published observation JSON, bounds, spatial statistics and every active PNG
+remained byte-identical after removing unused model fields and old export paths.

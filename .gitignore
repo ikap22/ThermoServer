@@ -6,3 +6,9 @@ __pycache__/
 data/raw/
 data/*.db
 site/
+
+# Small precomputed SQLite file ships with the API.
+!data/thermal_metrics.db
+.pytest_cache/
+
+thermoserver-submission*.zip

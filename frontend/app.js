@@ -17,22 +17,27 @@ function asset(path) {
 
 const yearInput = document.getElementById("year");
 const yearLabel = document.getElementById("year-label");
+const initialParams = new URLSearchParams(location.search);
+const requestedYear = Number(initialParams.get("year"));
+if (Number.isInteger(requestedYear) && requestedYear >= 2008 && requestedYear <= 2026) {
+  yearInput.value = String(requestedYear);
+  yearLabel.textContent = String(requestedYear);
+}
 const drawer = document.getElementById("drawer");
 const controls = document.getElementById("controls");
 const controlsToggle = document.getElementById("controls-toggle");
 const campusSelect = document.getElementById("campus-select");
 const mobileLayout = window.matchMedia("(max-width: 900px)");
-const acresInput = document.getElementById("acres");
-const mwInput = document.getElementById("mw");
-const forecastPanel = document.getElementById("forecast-panel");
 
 let metrics = null;
 let heatBounds = null;
 let spatial = null;
 const heatYear = {};
 let selectedId = null;
+let campusPanel = "measurements";
 let historyChart = null;
-let decayChart = null;
+let distanceChart = null;
+let distanceRequest = 0;
 let groupedChart = null;
 let campusBarChart = null;
 
@@ -60,11 +65,9 @@ const map = new maplibregl.Map({
     sources: {
       satellite: {
         type: "raster",
-        tiles: [
-          "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-        ],
+        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
         tileSize: 256,
-        attribution: "Imagery &copy; Esri",
+        attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community",
       },
     },
     layers: [{ id: "satellite", type: "raster", source: "satellite" }],
@@ -75,27 +78,37 @@ const map = new maplibregl.Map({
 
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
 
-function draftCurve(acreage, mw) {
-  const peak = 5 + (acreage - 70) * 0.035 + (mw - 100) * 0.008;
-  const scale = 400 + acreage * 6;
-  const distances = [0, 100, 250, 500, 750, 1000, 1500, 2000, 3000, 5000];
-  const temps = distances.map((distance) => Math.max(0, peak * Math.exp(-distance / scale)));
-  const radius = Math.min(5000, Math.max(250, scale * Math.log(Math.max(peak, 0.5) / 0.5)));
-  return { distances, temps, radius, peak };
+const apiUrl = path => `${(window.THERMO_API_BASE || "").replace(/\/$/, "")}${path}`;
+async function getJSON(url) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(8000), cache: "no-store" });
+  if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+  return response.json();
 }
 
-function ring(lon, lat, radiusM) {
-  const coords = [];
-  const latScale = 111320;
-  const lonScale = 111320 * Math.cos((lat * Math.PI) / 180);
-  for (let i = 0; i <= 64; i += 1) {
-    const angle = (i / 64) * Math.PI * 2;
-    coords.push([
-      lon + (radiusM * Math.cos(angle)) / lonScale,
-      lat + (radiusM * Math.sin(angle)) / latScale,
-    ]);
+function drawMeasuredDistance(samples, year, source) {
+  distanceChart.data.labels = samples.map(row => `${row.inner_radius_m}–${row.outer_radius_m} m`);
+  distanceChart.data.datasets[0].data = samples.map(row => row.mean_surface_temp_c);
+  distanceChart.data.datasets[0].pixelCounts = samples.map(row => row.pixel_count);
+  distanceChart.data.datasets[1].data = samples.map(row => row.baseline_temp_c);
+  distanceChart.update("none");
+  document.getElementById("distance-status").textContent = `${year}: ${samples.length} observed rings · ${source}. The first ring includes the mapped campus polygon.`;
+}
+
+async function updateMeasuredDistance() {
+  if (!selectedId || !distanceChart) return;
+  const version = ++distanceRequest;
+  const id = selectedId;
+  const year = Number(yearInput.value);
+  const saved = metrics.facilities[id].distance_by_year[String(year)];
+  if (saved) drawMeasuredDistance(saved, year, "saved raster statistics");
+  try {
+    const result = await getJSON(apiUrl(`/api/facilities/${id}/distance?year=${year}`));
+    if (version === distanceRequest && selectedId === id) drawMeasuredDistance(result.samples, year, "SQLite measurements");
+  } catch (error) {
+    if (version === distanceRequest && !saved) {
+      drawMeasuredDistance([], year, "no measured samples available");
+    }
   }
-  return { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords } };
 }
 
 function centroid(feature) {
@@ -158,8 +171,8 @@ function barOptions(showLegend = true) {
     scales: {
       x: { ticks: { color: "#fff" }, grid: { display: false } },
       y: {
-        min: 28,
-        max: 54,
+        min: 0,
+        max: 65,
         ticks: { color: "#fff" },
         grid: { color: "rgba(255,255,255,0.06)" },
         title: { display: true, text: "Mean ground temperature (°C)", color: "#fff" },
@@ -176,30 +189,53 @@ function chartTheme() {
     plugins: { legend: { position: "bottom", labels: { boxWidth: 12, color: "#fff" } } },
     scales: {
       x: { ticks: { color: "#fff", maxTicksLimit: 6 }, grid: { color: "rgba(255,255,255,0.06)" } },
-      y: { min: -2, max: 16, ticks: { color: "#fff" }, grid: { color: "rgba(255,255,255,0.06)" }, title: { display: true, text: "°C above crops", color: "#fff" } },
+      y: { min: -2, max: 16, ticks: { color: "#fff" }, grid: { color: "rgba(255,255,255,0.06)" }, title: { display: true, text: "Temperature difference (°C)", color: "#fff" } },
     },
   };
 }
 
-function showForecast() {
-  const acreage = Number(acresInput.value);
-  const mw = Number(mwInput.value);
-  document.getElementById("acre-label").textContent = `${acreage} acres`;
-  document.getElementById("mw-label").textContent = `${mw} MW`;
-  const curve = draftCurve(acreage, mw);
-  forecastPanel.classList.add("open");
-  if (decayChart) decayChart.resize();
-  document.getElementById("forecast-summary").textContent =
-    `About ${curve.peak.toFixed(1)}°C above cropland at the building edge, down to 0.5°C at ${(curve.radius / 1000).toFixed(1)} km.*`;
-  if (decayChart) {
-    decayChart.data.labels = curve.distances.map((distance) => distance >= 1000 ? `${distance / 1000} km` : `${distance} m`);
-    decayChart.data.datasets[0].data = curve.temps;
-    decayChart.update();
+function updateCampusSummary() {
+  if (!selectedId) return;
+  const series = metrics.facilities[selectedId].series;
+  const index = metrics.years.indexOf(Number(yearInput.value));
+  const delta = series.A_core[index] - series.C2_cropland[index];
+  const cuts = metrics.facilities[selectedId].ndvi_thresholds_by_year[String(yearInput.value)];
+  document.getElementById("stat-ndvi").textContent = `Reference masks: C1 NDVI < ${cuts.c1_ndvi_threshold.toFixed(2)}; C2 NDVI ≥ ${cuts.c2_ndvi_threshold.toFixed(2)}.`;
+  document.getElementById("stat-zone").textContent = `Zone A in ${yearInput.value}: ${series.A_core[index].toFixed(1)}°C.`;
+  document.getElementById("stat-crop").textContent = `Versus C2 high NDVI: +${delta.toFixed(1)}°C (+${(delta * 1.8).toFixed(1)}°F).`;
+  document.getElementById("stat-range").textContent = `Versus low-NDVI reference: ${(series.A_core[index] - series.C1_rangeland[index]).toFixed(1)}°C.`;
+}
+
+function setCampusPanel(name) {
+  campusPanel = name === "research" ? "research" : "measurements";
+  for (const panel of ["measurements", "research"]) {
+    const active = panel === campusPanel;
+    const tab = document.getElementById(`${panel}-tab`);
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+    document.getElementById(`campus-${panel}`).hidden = !active;
   }
-  if (!selectedId || !campusesCache || !map.getSource("plume")) return;
-  const feature = campusesCache.features.find((item) => item.properties.id === selectedId);
-  const [lon, lat] = centroid(feature);
-  map.getSource("plume").setData({ type: "FeatureCollection", features: [ring(lon, lat, curve.radius)] });
+  if (campusPanel === "measurements") {
+    requestAnimationFrame(() => {
+      if (campusPanel !== "measurements") return;
+      historyChart?.resize(); campusBarChart?.resize(); distanceChart?.resize();
+    });
+  }
+}
+function updateCampusResearch() {
+  if (!selectedId) return;
+  window.CampusResearch.render(document.getElementById("campus-research"), selectedId,
+    metrics.facilities[selectedId], Number(yearInput.value), metrics.years);
+}
+for (const name of ["measurements", "research"]) {
+  const tab = document.getElementById(`${name}-tab`);
+  tab.addEventListener("click", () => setCampusPanel(name));
+  tab.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const target = event.key === "Home" ? "measurements" : event.key === "End" ? "research" : name === "research" ? "measurements" : "research";
+    setCampusPanel(target); document.getElementById(`${target}-tab`).focus();
+  });
 }
 
 function openCampus(feature) {
@@ -209,29 +245,20 @@ function openCampus(feature) {
   controls.classList.remove("open");
   const record = metrics.facilities[props.id];
   const aboveCrop = gapSeries(props.id);
-  const rangeAbove = subtract(record.series.C1_rangeland, record.series.C2_cropland);
-  const last = aboveCrop.length - 1;
   const early = average(aboveCrop.slice(0, 3));
   const late = average(aboveCrop.slice(-3));
 
   document.getElementById("early-gap").textContent = `${early.toFixed(1)}°C`;
   document.getElementById("late-gap").textContent = `${late.toFixed(1)}°C`;
-  document.getElementById("change-gap").textContent = `+${(late - early).toFixed(1)}°C`;
+  document.getElementById("change-gap").textContent = `${(late - early) >= 0 ? "+" : ""}${(late - early).toFixed(1)}°C`;
   document.getElementById("campus-name").textContent = record.name;
   document.getElementById("campus-meta").textContent = `${record.operator} · Quincy, WA`;
-  document.getElementById("stat-acres").textContent = `${record.acreage} acres`;
-  document.getElementById("stat-mw").textContent = `${record.estimated_mw} MW`;
-  document.getElementById("stat-zone").textContent =
-    `Zone A in ${metrics.years[last]}: ${aboveCrop[last].toFixed(1)}°C above irrigated cropland.`;
-  document.getElementById("stat-crop").textContent =
-    `Versus cropland that year: ${aboveCrop[last].toFixed(1)}°C hotter`;
-  document.getElementById("stat-range").textContent =
-    `Versus dry rangeland: ${(record.series.A_core[last] - record.series.C1_rangeland[last]).toFixed(1)}°C`;
-
+  document.getElementById("stat-area").textContent = `${record.mapped_footprint_area_acres.toFixed(2)} acres`;
   historyChart.data.labels = metrics.years;
-  historyChart.data.datasets[0].data = aboveCrop;
-  historyChart.data.datasets[1].data = metrics.years.map(() => 0);
-  historyChart.data.datasets[2].data = rangeAbove;
+  ["A_core", "B_perimeter", "C1_rangeland", "C2_cropland"].forEach((zone, index) => {
+    historyChart.data.datasets[index].data = record.series[zone];
+  });
+  updateCampusSummary();
   historyChart.update();
 
   campusesCache.features.forEach((item) => {
@@ -251,7 +278,9 @@ function openCampus(feature) {
   document.getElementById("charts-toggle").hidden = true;
   historyChart.resize();
   campusBarChart.resize();
-  if (forecastPanel.classList.contains("open")) showForecast();
+  updateMeasuredDistance();
+  updateCampusResearch();
+  setCampusPanel(campusPanel);
 }
 
 function closeDrawer() {
@@ -261,9 +290,6 @@ function closeDrawer() {
   if (selectedId) map.setFeatureState({ source: "campuses", id: selectedId }, { selected: false });
   selectedId = null;
   campusSelect.value = "";
-  if (map.getSource("plume")) {
-    map.getSource("plume").setData({ type: "FeatureCollection", features: [] });
-  }
   syncPanelAccess();
 }
 
@@ -280,12 +306,12 @@ function makeCharts() {
           backgroundColor: BAR_COLOR[id],
         })),
         {
-          label: "Irrigated cropland, 3–5 km",
+          label: "High-NDVI reference, 3–5 km",
           data: BAR_YEARS.map((year) => yearValue(null, "C2_cropland", year)),
           backgroundColor: "#1B9E77",
         },
         {
-          label: "Dry rangeland, 3–5 km",
+          label: "Low-NDVI reference, 3–5 km",
           data: BAR_YEARS.map((year) => yearValue(null, "C1_rangeland", year)),
           backgroundColor: "#8C6D46",
         },
@@ -299,8 +325,8 @@ function makeCharts() {
       labels: BAR_YEARS.map(String),
       datasets: [
         { label: "Campus core, 0–250 m", data: [], backgroundColor: "#E4572E" },
-        { label: "Its irrigated cropland, 3–5 km", data: [], backgroundColor: "#1B9E77" },
-        { label: "Its dry rangeland, 3–5 km", data: [], backgroundColor: "#8C6D46" },
+        { label: "Its high-NDVI reference, 3–5 km", data: [], backgroundColor: "#1B9E77" },
+        { label: "Its low-NDVI reference, 3–5 km", data: [], backgroundColor: "#8C6D46" },
       ],
     },
     options: barOptions(),
@@ -310,20 +336,23 @@ function makeCharts() {
     data: {
       labels: [],
       datasets: [
-        { label: "Campus core", data: [], borderColor: "#fb923c", backgroundColor: "rgba(251,146,60,0.15)", fill: true, pointRadius: 2, borderWidth: 3, tension: 0.25 },
-        { label: "Irrigated cropland", data: [], borderColor: "#38bdf8", pointRadius: 0, tension: 0.2 },
-        { label: "Dry rangeland", data: [], borderColor: "#94a3b8", pointRadius: 0, tension: 0.2 },
+        { label: "A: campus core", data: [], borderColor: "#fb923c", backgroundColor: "rgba(251,146,60,0.15)", fill: true, pointRadius: 2, borderWidth: 3, tension: 0 },
+        { label: "B: neighborhood", data: [], borderColor: "#fbbf24", pointRadius: 2 },
+        { label: "C1: low NDVI", data: [], borderColor: "#94a3b8", pointRadius: 2 },
+        { label: "C2: high-NDVI reference", data: [], borderColor: "#38bdf8", pointRadius: 2 },
       ],
     },
-    options: theme,
+    options: { ...theme, scales: { ...theme.scales, y: { ...theme.scales.y, min: 25, max: 60, title: { display: true, text: "Land surface temperature (°C)", color: "#fff" } } } },
   });
-  decayChart = new Chart(document.getElementById("decay"), {
+  distanceChart = new Chart(document.getElementById("distance"), {
     type: "line",
-    data: {
-      labels: [],
-      datasets: [{ label: "°C above cropland", data: [], borderColor: "#fb923c", pointRadius: 2, tension: 0.25 }],
-    },
-    options: { ...theme, plugins: { legend: { display: false } } },
+    data: { labels: [], datasets: [
+      { label: "Measured ring mean", data: [], borderColor: "#fb923c", pointRadius: 3, borderWidth: 2, tension: 0 },
+      { label: "C2: high-NDVI reference", data: [], borderColor: "#38bdf8", pointRadius: 0, borderDash: [5,5], tension: 0 },
+    ] },
+    options: { ...barOptions(), plugins: { ...barOptions().plugins, tooltip: { callbacks: {
+      afterLabel: item => item.datasetIndex === 0 ? `Valid temperature pixels: ${item.dataset.pixelCounts[item.dataIndex]}` : "",
+    } } } },
   });
 }
 
@@ -343,15 +372,34 @@ function addMarkers(data) {
   });
 }
 
-map.on("load", async () => {
-  const [facilityData, zoneData, metricData, hotspotData] = await Promise.all([
+async function initializeMap() {
+  const [facilityData, zoneData, metricData, spatialData, boundsData] = await Promise.all([
     fetch(asset("data/geojson/facilities_quincy.geojson")).then((response) => response.json()),
     fetch(asset("data/geojson/zones_quincy.geojson")).then((response) => response.json()),
-    fetch("metrics.json?v=2008").then((response) => response.json()),
-    fetch("spatial.json?v=class").then((response) => response.json()),
+    fetch("metrics.json?v=selection-ready-1", { cache: "no-store" }).then((response) => response.json()),
+    fetch("spatial.json?v=selection-ready-1", { cache: "no-store" }).then((response) => response.json()),
+    getJSON("overlay_bounds.json?v=selection-ready-1"),
   ]);
-  metrics = metricData;
-  spatial = hotspotData;
+  let campuses = facilityData;
+  let data = metricData;
+  const status = document.getElementById("api-status");
+  try {
+    campuses = await getJSON(apiUrl("/api/facilities"));
+    const histories = await Promise.all(campuses.features.map(feature => getJSON(apiUrl(`/api/facilities/${feature.properties.id}/timeseries`))));
+    data = { ...metricData, years: histories[0].years, facilities: {} };
+    campuses.features.forEach((feature, index) => {
+      data.facilities[feature.properties.id] = { ...metricData.facilities[feature.properties.id], ...feature.properties, series: histories[index].series };
+    });
+    status.textContent = "API connected · SQLite measurements, 2008–2026";
+  } catch (error) {
+    data = metricData;
+    campuses = facilityData;
+    status.textContent = "Saved SQLite measurements, 2008–2026 · API unavailable";
+  }
+  metrics = data;
+  facilityData.features = campuses.features;
+  spatial = spatialData;
+  heatBounds = boundsData;
   campusesCache = facilityData;
   if (mobileLayout.matches) {
     const bounds = new maplibregl.LngLatBounds();
@@ -368,12 +416,12 @@ map.on("load", async () => {
   fillRise();
   makeCharts();
 
-  heatBounds = await fetch("overlay_bounds.json?v=2008").then((response) => response.json());
   const startYear = Number(yearInput.value);
   addHeatLayer("field", startYear, "visible");
   ["a", "b", "c"].forEach((part) => addHeatLayer(part, startYear, "none"));
   addHeatLayer("cluster", startYear, document.getElementById("show-cluster").checked ? "visible" : "none");
   describeSpatial(startYear);
+  updateSceneReadout(startYear);
 
   map.addSource("zones", { type: "geojson", data: zoneData });
   [
@@ -397,8 +445,21 @@ map.on("load", async () => {
     type: "fill",
     source: "campuses",
     paint: {
-      "fill-color": ["case", ["boolean", ["feature-state", "selected"], false], "#fb923c", "#ffffff"],
-      "fill-opacity": 0.02,
+      "fill-color": ["case", ["boolean", ["feature-state", "selected"], false], "#fde047", "#67e8f9"],
+      "fill-opacity": ["case", ["boolean", ["feature-state", "selected"], false], 0.22, 0.10],
+    },
+  });
+  // A dark halo keeps mapped boundaries legible against every heat-map color
+  // and the satellite background. These are geometry highlights, not heat data.
+  map.addLayer({
+    id: "campuses-halo",
+    type: "line",
+    source: "campuses",
+    layout: { "line-join": "round", "line-cap": "round" },
+    paint: {
+      "line-color": "#0b1220",
+      "line-width": ["case", ["boolean", ["feature-state", "selected"], false], 7, 6],
+      "line-opacity": 0.95,
     },
   });
   map.addLayer({
@@ -406,24 +467,35 @@ map.on("load", async () => {
     type: "line",
     source: "campuses",
     paint: {
-      "line-color": ["case", ["boolean", ["feature-state", "selected"], false], "#fb923c", "#ffffff"],
-      "line-width": ["case", ["boolean", ["feature-state", "selected"], false], 2, 1],
-      "line-opacity": 0.55,
+      "line-color": ["case", ["boolean", ["feature-state", "selected"], false], "#fde047", "#67e8f9"],
+      "line-width": ["case", ["boolean", ["feature-state", "selected"], false], 3.5, 2.5],
+      "line-opacity": 1,
     },
   });
-  map.addSource("plume", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-  map.addLayer({
-    id: "plume",
-    type: "line",
-    source: "plume",
-    paint: { "line-color": "#fb923c", "line-width": 2, "line-dasharray": [2, 1] },
-  });
-
   addMarkers(facilityData);
   updatePills();
+  campusSelect.options[0].textContent = "Select a campus…";
+  campusSelect.disabled = false;
+  campusSelect.setAttribute("aria-busy", "false");
   map.on("click", "campuses-fill", (event) => openCampus(event.features[0]));
   map.on("mouseenter", "campuses-fill", () => { map.getCanvas().style.cursor = "pointer"; });
   map.on("mouseleave", "campuses-fill", () => { map.getCanvas().style.cursor = ""; });
+  const requestedCampus = initialParams.get("campus");
+  const target = facilityData.features.find(feature => feature.properties.id === requestedCampus);
+  if (target) {
+    openCampus(target);
+    if (initialParams.get("panel") === "research") setCampusPanel("research");
+  }
+}
+
+map.on("load", () => {
+  initializeMap().catch(error => {
+    campusSelect.disabled = true;
+    campusSelect.setAttribute("aria-busy", "false");
+    campusSelect.options[0].textContent = "Campuses could not load";
+    document.getElementById("api-status").textContent = "Map setup failed. Reload this page to retry.";
+    console.error("Campus map initialization failed", error);
+  });
 });
 
 function gapSeries(id) {
@@ -440,20 +512,21 @@ function updatePills() {
   const index = metrics.years.indexOf(Number(yearInput.value));
   Object.entries(markers).forEach(([id, button]) => {
     const gap = gapSeries(id)[index];
-    button.querySelector(".pill-gap").textContent = `${gap.toFixed(1)}°C above fields`;
+    button.querySelector(".pill-gap").textContent = `${gap.toFixed(1)}°C above C2`;
+    button.setAttribute("aria-label", button.textContent);
   });
 }
 
 function fillRise() {
   const list = document.getElementById("rise-list");
   list.innerHTML = "";
-  Object.entries(metrics.facilities).forEach(([id, record]) => {
+  Object.keys(metrics.facilities).forEach((id) => {
     const gaps = gapSeries(id);
     const early = average(gaps.slice(0, 3));
     const late = average(gaps.slice(-3));
     const row = document.createElement("div");
     row.className = "rise-row";
-    row.innerHTML = `<span>${SHORT_NAME[id]}</span><span class="now">${late.toFixed(1)}°C</span><span class="delta">+${(late - early).toFixed(1)}°C</span>`;
+    row.innerHTML = `<span>${SHORT_NAME[id]}</span><span class="now">${late.toFixed(1)}°C</span><span class="delta">${late >= early ? "+" : ""}${(late - early).toFixed(1)}°C</span>`;
     list.appendChild(row);
   });
   const caption = document.getElementById("spark-caption");
@@ -461,15 +534,14 @@ function fillRise() {
     const all = metrics.years.map((_, index) => average(Object.keys(metrics.facilities).map((id) => gapSeries(id)[index])));
     const earlyLabel = `${metrics.years[0]}–${String(metrics.years[2]).slice(2)}`;
     const lateLabel = `${metrics.years.at(-3)}–${String(metrics.years.at(-1)).slice(2)}`;
-    caption.textContent = `${earlyLabel}: ${average(all.slice(0, 3)).toFixed(1)}°C above fields → ${lateLabel}: ${average(all.slice(-3)).toFixed(1)}°C above fields`;
+    caption.textContent = `${earlyLabel}: ${average(all.slice(0, 3)).toFixed(1)}°C above C2 → ${lateLabel}: ${average(all.slice(-3)).toFixed(1)}°C above C2`;
   }
 }
 
 const ZONE_PARTS = { a: "show-a", b: "show-b", c: "show-c" };
 
 function heatUrl(year, part) {
-  const suffix = part === "field" ? "field" : part;
-  return asset(`data/overlays/clipped/quincy_${year}_${suffix}.png?v=class`);
+  return asset(`data/overlays/clipped/quincy_${year}_${part}.png?v=class`);
 }
 
 function addHeatLayer(part, year, visibility) {
@@ -484,6 +556,7 @@ function addHeatLayer(part, year, visibility) {
     type: "raster",
     source: `heat-${part}`,
     layout: { visibility },
+    paint: { "raster-opacity": part === "field" ? 0.65 : 0.85 },
   });
 }
 
@@ -507,12 +580,19 @@ function describeSpatial(year) {
   const row = spatial && spatial[String(year)];
   const readout = document.getElementById("spatial-readout");
   if (!row || !readout) return;
-  const probability = row.p_value <= 0.01 ? "p < 0.01" : `p = ${row.p_value.toFixed(2)}`;
+  const probability = `permutation p = ${row.p_value.toFixed(3)}`;
   readout.textContent =
-    `${year}: Moran’s I is ${row.morans_i.toFixed(2)} on ${row.block_m} m blocks of the valley floor (${probability}, 199 rearrangements). ` +
-    `Irrigated fields that summer averaged ${row.baseline_c}°C. ` +
-    `${row.hot_cluster_pct}% of the valley is a hot cluster: more than 12°C above the fields, with neighbors that hot. ` +
-    `${row.cool_cluster_pct}% is a cool cluster: at least 2°C cooler than the fields, with neighbors that cool.`;
+    `${year}: Moran’s I is ${row.morans_i.toFixed(2)} on ${row.n_blocks.toLocaleString()} blocks (${row.block_m} m) south of 47.26°N (${probability}, 199 rearrangements). ` +
+    `The mean of the four campus C2 reference means was ${row.baseline_c}°C. ` +
+    `${row.hot_cluster_pct}% of valid analysis pixels form hot patches: at least 12°C above C2, with neighbors meeting that threshold. ` +
+    `${row.cool_cluster_pct}% form cool patches: at least 2°C below C2, with neighbors meeting that threshold.`;
+}
+
+function updateSceneReadout(year) {
+  const record = metrics?.scenes_by_year[String(year)];
+  if (!record) return;
+  const clouds = record.cloud_cover;
+  document.getElementById("scene-readout").textContent = `${year}: median of ${record.scene_ids.length} selected scenes; scene cloud cover ${Math.min(...clouds).toFixed(2)}–${Math.max(...clouds).toFixed(2)}%. Acquisition dates: ${[...record.dates].sort().join(", ")}.`;
 }
 
 function applyHeat() {
@@ -520,6 +600,10 @@ function applyHeat() {
   yearLabel.textContent = year;
   updatePills();
   describeSpatial(year);
+  updateCampusSummary();
+  updateCampusResearch();
+  updateSceneReadout(year);
+  updateMeasuredDistance();
   if (!map.getSource("heat-field") || !heatBounds || !heatBounds[String(year)]) return;
   showHeat("field", year);
   Object.entries(ZONE_PARTS).forEach(([part, inputId]) => {
@@ -564,10 +648,6 @@ document.getElementById("show-cluster").addEventListener("change", applyHeat);
 document.getElementById("jump-2008").addEventListener("click", () => jumpTo(2008));
 document.getElementById("jump-2026").addEventListener("click", () => jumpTo(2026));
 
-acresInput.addEventListener("input", showForecast);
-mwInput.addEventListener("input", showForecast);
-document.getElementById("forecast-acres").addEventListener("click", showForecast);
-document.getElementById("forecast-mw").addEventListener("click", showForecast);
 document.getElementById("close").addEventListener("click", closeDrawer);
 
 function setCharts(open) {

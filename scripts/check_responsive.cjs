@@ -71,13 +71,10 @@ const server = http.createServer((req,res) => {
       assert.ok(!(await page.locator('#pud').evaluate(el => el.inert)));
       await page.locator('#close-charts').tap();
       await page.locator('#controls-toggle').tap();
-      await page.locator('#acres').scrollIntoViewIfNeeded();
-      const range = await page.locator('#acres').boundingBox();
-      await page.touchscreen.tap(range.x + range.width * .75,range.y + range.height / 2);
-      assert.ok(Number(await page.locator('#acres').inputValue()) > 75,'Touch slider must update');
-      assert.ok(await page.locator('#forecast-panel').evaluate(el => el.classList.contains('open')));
+      await page.locator('#show-a').check();
+      assert.equal(await page.locator('#acres, #mw, #forecast-acres').count(),0,'No prediction controls');
       await page.locator('#close-controls').tap();
-      console.log(`PASS ${width} × ${height}: controls, info bubble, year, campus, charts, touch slider`);
+      console.log(`PASS ${width} × ${height}: controls, info bubble, year, campus, charts, measured-data controls`);
     }
     for(const [width,height] of [[1024,768],[1600,1100]]) {
       await page.setViewportSize({width,height});

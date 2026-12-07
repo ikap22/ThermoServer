@@ -1,0 +1,94 @@
+2008 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=46.46 °C
+2008 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=34.79 °C
+2008 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=39.49 °C
+2008 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=36.13 °C
+2009 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=44.84 °C
+2009 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=33.82 °C
+2009 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=39.03 °C
+2009 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=36.16 °C
+2010 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=44.59 °C
+2010 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=36.72 °C
+2010 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=41.42 °C
+2010 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=39.52 °C
+2011 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=42.54 °C
+2011 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=35.64 °C
+2011 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=38.71 °C
+2011 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=36.37 °C
+2012 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=46.39 °C
+2012 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=43.15 °C
+2012 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=43.13 °C
+2012 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=42.70 °C
+2013 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=46.05 °C
+2013 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=42.03 °C
+2013 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=40.96 °C
+2013 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=41.56 °C
+2014 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=49.75 °C
+2014 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=44.96 °C
+2014 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=43.83 °C
+2014 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=44.19 °C
+2015 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=47.19 °C
+2015 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=41.72 °C
+2015 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=44.20 °C
+2015 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=42.07 °C
+2016 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=45.97 °C
+2016 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=41.95 °C
+2016 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=43.16 °C
+2016 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=42.73 °C
+2017 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=44.63 °C
+2017 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=40.97 °C
+2017 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=41.96 °C
+2017 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=40.76 °C
+2018 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=46.12 °C
+2018 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=39.63 °C
+2018 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=44.10 °C
+2018 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=41.77 °C
+2019 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=46.16 °C
+2019 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=40.98 °C
+2019 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=44.22 °C
+2019 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=43.65 °C
+2020 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=47.05 °C
+2020 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=45.14 °C
+2020 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=47.55 °C
+2020 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=46.03 °C
+2021 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=48.59 °C
+2021 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=45.35 °C
+2021 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=48.37 °C
+2021 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=46.85 °C
+2022 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=49.18 °C
+2022 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=45.32 °C
+2022 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=48.74 °C
+2022 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=47.10 °C
+2023 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=45.21 °C
+2023 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=44.25 °C
+2023 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=44.36 °C
+2023 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=42.66 °C
+2024 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=47.24 °C
+2024 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=45.44 °C
+2024 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=46.32 °C
+2024 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=45.45 °C
+2025 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=48.97 °C
+2025 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=47.36 °C
+2025 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=48.14 °C
+2025 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=45.54 °C
+2026 msft-columbia: C1 NDVI < 0.200, C2 >= 0.500; A=45.99 °C
+2026 vantage-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=44.11 °C
+2026 sabey-sdc: C1 NDVI < 0.200, C2 >= 0.500; A=46.08 °C
+2026 h5-quincy: C1 NDVI < 0.200, C2 >= 0.500; A=43.85 °C
+('h5-quincy', 2024, 'A_core', 45.44595718383789, 12.035686492919922)
+('h5-quincy', 2024, 'B_perimeter', 42.00796127319336, 8.59769058227539)
+('h5-quincy', 2024, 'C1_rangeland', 43.89912414550781, 10.488853454589844)
+('h5-quincy', 2024, 'C2_cropland', 33.41027069091797, 0.0)
+('msft-columbia', 2024, 'A_core', 47.24007797241211, 13.259361267089844)
+('msft-columbia', 2024, 'B_perimeter', 46.50559997558594, 12.524883270263672)
+('msft-columbia', 2024, 'C1_rangeland', 39.61503219604492, 5.634315490722656)
+('msft-columbia', 2024, 'C2_cropland', 33.980716705322266, 0.0)
+('sabey-sdc', 2024, 'A_core', 46.32199478149414, 12.96197509765625)
+('sabey-sdc', 2024, 'B_perimeter', 41.35399627685547, 7.993976593017578)
+('sabey-sdc', 2024, 'C1_rangeland', 43.460357666015625, 10.100337982177734)
+('sabey-sdc', 2024, 'C2_cropland', 33.36001968383789, 0.0)
+('vantage-quincy', 2024, 'A_core', 45.44205856323242, 11.932907104492188)
+('vantage-quincy', 2024, 'B_perimeter', 40.5921516418457, 7.083000183105469)
+('vantage-quincy', 2024, 'C1_rangeland', 44.821327209472656, 11.312175750732422)
+('vantage-quincy', 2024, 'C2_cropland', 33.509151458740234, 0.0)
+
+Saved /Users/i_kap/Documents/Coding Stuff/ThermoServer/data/thermal_metrics.db with 304 metrics and 608 decay samples
